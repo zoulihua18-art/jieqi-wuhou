@@ -11,7 +11,11 @@
 <h1 id="heroTerm">冬至</h1>
 <div class="date" id="heroDate"></div>
 <p class="verse">冬至阳生春又来，天时人事日相催。<br>刺绣五纹添弱线，吹葭六管动浮灰。</p>
-<a class="btn" href="atlas.html">走 进 节 气</a></header>
+<div class="hero-layers" aria-hidden="true">
+<svg class="hl hl1" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0,220 L180,120 L360,200 L560,90 L760,190 L960,110 L1160,200 L1330,130 L1440,190 L1440,320 L0,320 Z" fill="#b9c8d4" opacity=".55"/></svg>
+<svg class="hl hl2" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0,260 L220,160 L430,240 L650,140 L880,245 L1100,165 L1300,240 L1440,190 L1440,320 L0,320 Z" fill="#7d97ab" opacity=".6"/></svg>
+<svg class="hl hl3" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0,300 L260,215 L520,285 L800,205 L1080,290 L1290,230 L1440,275 L1440,320 L0,320 Z" fill="#3a5a7c" opacity=".85"/></svg>
+</div><a class="btn" href="atlas.html">走 进 节 气</a></header>
 <div class="marquee"><div class="track">立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒　立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒　</div></div>
 <section>
 <div class="sec-head"><span class="no">01</span><h2 class="split-line"><span>一年，二十四次转身</span></h2></div>
@@ -41,4 +45,10 @@
 <script src="app.js"></script><script>
 document.getElementById('heroTerm').textContent=TERMS[NOW][0];
 document.getElementById('heroDate').textContent=TERMS[NOW][1]+' · '+TERMS[NOW][3];
+</script><script>
+// scroll-craft: layered hero parallax (scroll + mouse, independent planes)
+[['.hl1',26,8],['.hl2',52,16],['.hl3',88,26]].forEach(([sel,ys,xs])=>{
+ gsap.to(sel,{y:ys,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ addEventListener('mousemove',e=>{const nx=e.clientX/innerWidth-.5;
+  gsap.to(sel,{x:nx*xs,duration:.9,ease:'power3.out'})})});
 </script></body></html>

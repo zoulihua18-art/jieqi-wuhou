@@ -38,4 +38,13 @@ document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');render(b.dataset.f)});
 render('全部');show(NOW);
+</script><script type="module">
+// vfx-js: real-time WebGL effect on the detail headline (fallback-safe)
+try{
+ const {VFX}=await import('https://cdn.jsdelivr.net/npm/@vfx-js/core@1.7.0/+esm');
+ const vfx=new VFX();
+ const apply=()=>{const el=document.querySelector('#detail .big');
+  if(el&&!el.dataset.vfx){el.dataset.vfx=1;try{vfx.add(el,{shader:'rgbShift'})}catch(e){}}};
+ apply();new MutationObserver(apply).observe(document.getElementById('detail'),{childList:true});
+}catch(e){console.warn('vfx-js unavailable',e)}
 </script></body></html>

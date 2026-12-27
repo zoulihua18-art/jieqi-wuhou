@@ -19,10 +19,15 @@
 <div class="page-hero"><div class="kicker">可 互 动 3D</div><h1>浑天仪</h1>
 <p class="sec-sub fade-up">拖动旋转、滚轮缩放。黄道环上 24 个光点就是二十四节气，朱砂色的是此刻所在节气；点任意光点，下方显示它的物候。</p></div>
 <section style="padding-top:10px">
-<div id="stage"><div id="tip">拖 动 旋 转 · 滚 轮 缩 放 · 点 击 光 点</div>
+<div id="stage" class="sticky"><div id="tip">拖 动 旋 转 · 滚 轮 缩 放 · 点 击 光 点</div>
 <div id="hud"><div class="t" id="hudT">冬至</div><div class="s" id="hudS"></div></div></div>
-<div class="ctl">
-<button id="btnSpin" class="on">自动旋转</button>
+<div id="chapters">
+<div class="chapter" data-season="春"><div class="card"><h3 style="color:#4a7c59">春生</h3><p>滚动向下，相机绕浑天仪旅行。春天：东风解冻，镜头拉近黄道环的东方，春季节气光点逐一亮起。</p></div></div>
+<div class="chapter" data-season="夏"><div class="card"><h3 style="color:#b03a2e">夏长</h3><p>夏天：日光最盛。相机升高俯瞰，雾色转暖，夏至的光点在环顶燃烧。</p></div></div>
+<div class="chapter" data-season="秋"><div class="card"><h3 style="color:#b07d2b">秋收</h3><p>秋天：凉风至。相机绕到西方，金色光点排成收获的弧线。</p></div></div>
+<div class="chapter" data-season="冬"><div class="card"><h3 style="color:#3a5a7c">冬藏</h3><p>冬天：天地闭藏。相机回到此刻——冬至，朱砂光点脉动，一阳生。</p></div></div>
+</div><div class="ctl">
+<button id="btnSpin" >自动旋转</button>
 <button id="btnSeason">四季配色</button>
 <button id="btnNow">回到此刻节气</button>
 </div>
@@ -45,7 +50,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,2.6,11.5);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.06;
-controls.minDistance=6;controls.maxDistance=20;controls.autoRotate=true;controls.autoRotateSpeed=.9;
+controls.minDistance=6;controls.maxDistance=20;controls.autoRotate=false;controls.autoRotateSpeed=.9;
 scene.add(new THREE.AmbientLight(0xfff2dd,.85));
 const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(6,8,6);scene.add(key);
 const rim=new THREE.PointLight(0xb03a2e,60);rim.position.set(-7,-3,-5);scene.add(rim);
@@ -115,6 +120,20 @@ renderer.domElement.addEventListener('pointerup',e=>{
  ray.setFromCamera(ptr,camera);
  const hit=ray.intersectObjects(markers)[0];
  if(hit)show(hit.object.userData.i)});
+// build-threejs-scroll-worlds: scroll chapters drive camera + fog + markers
+scene.fog=new THREE.Fog(0x1a2635,16,42);
+const CAM=[[9,1.6,7],[0,9.5,6.5],[-9,1.6,7],[0,2.6,11.5]];
+const FOGC=[0x24382c,0x3a2620,0x3a2f1c,0x1a2635];
+document.querySelectorAll('.chapter').forEach((ch,ci)=>{
+ ScrollTrigger.create({trigger:ch,start:'top 62%',end:'bottom 62%',
+  onEnter:()=>goChapter(ci),onEnterBack:()=>goChapter(ci)})});
+function goChapter(ci){
+ gsap.to(camera.position,{x:CAM[ci][0],y:CAM[ci][1],z:CAM[ci][2],duration:1.9,ease:'power3.inOut'});
+ const fc=new THREE.Color(FOGC[ci]);
+ gsap.to(scene.fog.color,{r:fc.r,g:fc.g,b:fc.b,duration:1.9});
+ markers.forEach((mk,i)=>{const inS=TERMS[i][2]===['春','夏','秋','冬'][ci];
+  gsap.to(mk.scale,{x:inS?1.5:.8,y:inS?1.5:.8,z:inS?1.5:.8,duration:.8,ease:'back.out(2)'});
+  mk.material.emissiveIntensity=inS?1:.15})}
 document.getElementById('btnSpin').onclick=e=>{controls.autoRotate=!controls.autoRotate;
  e.target.classList.toggle('on',controls.autoRotate)};
 let seasonMode=false;
