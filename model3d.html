@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D浑天仪 · 节气物候</title><link rel="stylesheet" href="style.css">
+<style>
+#stage{height:78vh;min-height:520px;position:relative;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2c3e55,#141c28 72%)}
+#stage canvas{display:block}
+#hud{position:absolute;left:26px;bottom:24px;color:#f5efe3;z-index:3;pointer-events:none}
+#hud .t{font-family:"Songti SC","SimSun",serif;font-size:44px;letter-spacing:.25em}
+#hud .s{letter-spacing:.25em;font-size:13px;opacity:.8;margin-top:6px}
+#tip{position:absolute;right:26px;top:22px;color:rgba(245,239,227,.75);font-size:12px;letter-spacing:.3em;z-index:3}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}
+.ctl button{padding:11px 28px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;letter-spacing:.3em;text-indent:.3em;font-size:14px;transition:.35s var(--ease)}
+.ctl button.on,.ctl button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+</style></head><body>
+<div id="cursor"></div><div id="transition"></div>
+<nav><a class="logo" href="index.html">节气物候</a><div class="links">
+<a href="index.html">首页</a><a href="seasons.html">四季</a><a href="atlas.html">节气图鉴</a><a href="calendar.html">岁时轮</a><a href="model3d.html" class="on">3D浑天仪</a><a href="about.html">关于</a>
+</div></nav>
+<div class="page-hero"><div class="kicker">可 互 动 3D</div><h1>浑天仪</h1>
+<p class="sec-sub fade-up">拖动旋转、滚轮缩放。黄道环上 24 个光点就是二十四节气，朱砂色的是此刻所在节气；点任意光点，下方显示它的物候。</p></div>
+<section style="padding-top:10px">
+<div id="stage"><div id="tip">拖 动 旋 转 · 滚 轮 缩 放 · 点 击 光 点</div>
+<div id="hud"><div class="t" id="hudT">冬至</div><div class="s" id="hudS"></div></div></div>
+<div class="ctl">
+<button id="btnSpin" class="on">自动旋转</button>
+<button id="btnSeason">四季配色</button>
+<button id="btnNow">回到此刻节气</button>
+</div>
+<div class="detail" id="detail"></div>
+</section>
+<footer>节气物候 · 二十四节气互动图鉴<br>春生 夏长 秋收 冬藏 · 顺天时而生活</footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="app.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,2.6,11.5);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.06;
+controls.minDistance=6;controls.maxDistance=20;controls.autoRotate=true;controls.autoRotateSpeed=.9;
+scene.add(new THREE.AmbientLight(0xfff2dd,.85));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(6,8,6);scene.add(key);
+const rim=new THREE.PointLight(0xb03a2e,60);rim.position.set(-7,-3,-5);scene.add(rim);
+const root=new THREE.Group();scene.add(root);
+const gold=new THREE.MeshStandardMaterial({color:0xc9a24d,metalness:.9,roughness:.32});
+const bronze=new THREE.MeshStandardMaterial({color:0x8a6a35,metalness:.85,roughness:.45});
+// earth core with procedural texture
+function earthTex(){const c=document.createElement('canvas');c.width=1024;c.height=512;
+ const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);
+ g.addColorStop(0,'#dfe9f2');g.addColorStop(.28,'#7ba05b');g.addColorStop(.5,'#4a7c59');
+ g.addColorStop(.72,'#c9a24d');g.addColorStop(1,'#dfe9f2');x.fillStyle=g;x.fillRect(0,0,1024,512);
+ x.strokeStyle='rgba(245,239,227,.35)';x.lineWidth=1.4;
+ for(let i=0;i<=12;i++){x.beginPath();x.moveTo(i*1024/12,0);x.lineTo(i*1024/12,512);x.stroke()}
+ for(let i=0;i<=6;i++){x.beginPath();x.moveTo(0,i*512/6);x.lineTo(1024,i*512/6);x.stroke()}
+ const t=new THREE.CanvasTexture(c);return t}
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1.55,64,64),
+ new THREE.MeshStandardMaterial({map:earthTex(),roughness:.55,metalness:.08}));
+root.add(earth);
+// tilted axis
+const axis=new THREE.Group();axis.rotation.z=THREE.MathUtils.degToRad(23.44);root.add(axis);
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,7.6,16),gold);axis.add(rod);
+// armillary rings
+function ring(r,tube,mat,rx,ry,rz,parent){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tube,20,180),mat);
+ m.rotation.set(rx,ry,rz);(parent||root).add(m);return m}
+ring(2.55,.045,gold,Math.PI/2,0,0,axis);                 // equator
+ring(2.75,.04,bronze,0,0,0,axis);                        // meridian
+ring(2.95,.04,bronze,0,Math.PI/2,0,axis);
+ring(3.35,.055,gold,Math.PI/2-THREE.MathUtils.degToRad(23.44),0,0); // ecliptic
+ring(3.7,.035,bronze,Math.PI/2,0,.5);
+ring(3.95,.03,bronze,.4,0,-.4);
+// stand
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.15,.34,48),bronze);
+base.position.y=-4.35;root.add(base);
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,1.1,24),bronze);
+pillar.position.y=-3.75;root.add(pillar);
+// 24 term markers on ecliptic
+const ecl=new THREE.Group();ecl.rotation.x=Math.PI/2-THREE.MathUtils.degToRad(23.44);root.add(ecl);
+const markers=[];
+TERMS.forEach((t,i)=>{const a=i/24*Math.PI*2;
+ const col=i===NOW?0xb03a2e:new THREE.Color(SEASON_COLOR[t[2]]).getHex();
+ const m=new THREE.Mesh(new THREE.SphereGeometry(i===NOW?.17:.115,24,24),
+  new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:i===NOW?.85:.35,roughness:.3}));
+ m.position.set(Math.cos(a)*3.35,Math.sin(a)*3.35,0);m.userData.i=i;ecl.add(m);markers.push(m)});
+// starfield
+const starGeo=new THREE.BufferGeometry();const pos=[];
+for(let i=0;i<900;i++){const r=26+Math.random()*30,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+ pos.push(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th))}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xf5efe3,size:.09,transparent:true,opacity:.75})));
+// interaction
+const detail=document.getElementById('detail');
+function show(i){const t=TERMS[i];
+ document.getElementById('hudT').textContent=t[0];
+ document.getElementById('hudS').textContent=t[1]+' · '+t[3];
+ detail.innerHTML='<div class="big">'+t[0]+'</div><div><h3 style="font-size:24px;letter-spacing:.15em">'+t[0]+' · '+t[2]+'季</h3><div class="meta">'+t[1]+'</div>'
+ +'<p><b>物候</b>　'+t[3]+'。</p><p><b>习俗</b>　'+t[4]+'。</p>'
+ +'<div class="tags"><span>时令饮食 · '+t[5]+'</span></div></div>';
+ gsap.from(detail.children,{y:26,opacity:0,duration:.7,stagger:.1,ease:'power3.out'});
+ markers.forEach((m,j)=>gsap.to(m.scale,{x:j===i?1.65:1,y:j===i?1.65:1,z:j===i?1.65:1,duration:.55,ease:'elastic.out(1,.5)'}))}
+show(NOW);
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let downAt=0;
+renderer.domElement.addEventListener('pointerdown',()=>downAt=Date.now());
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(Date.now()-downAt>240)return;
+ const r=renderer.domElement.getBoundingClientRect();
+ ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;
+ ray.setFromCamera(ptr,camera);
+ const hit=ray.intersectObjects(markers)[0];
+ if(hit)show(hit.object.userData.i)});
+document.getElementById('btnSpin').onclick=e=>{controls.autoRotate=!controls.autoRotate;
+ e.target.classList.toggle('on',controls.autoRotate)};
+let seasonMode=false;
+document.getElementById('btnSeason').onclick=e=>{seasonMode=!seasonMode;e.target.classList.toggle('on',seasonMode);
+ markers.forEach((m,i)=>{const c=seasonMode?new THREE.Color(SEASON_COLOR[TERMS[i][2]]).getHex():(i===NOW?0xb03a2e:0xc9a24d);
+  m.material.color.setHex(c);m.material.emissive.setHex(c)})};
+document.getElementById('btnNow').onclick=()=>{show(NOW);
+ gsap.to(camera.position,{x:0,y:2.6,z:11.5,duration:1.2,ease:'power3.inOut'})};
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;
+ renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+gsap.from(root.scale,{x:.6,y:.6,z:.6,duration:1.6,ease:'elastic.out(1,.55)'});
+gsap.from(root.rotation,{y:-2.4,duration:1.8,ease:'power3.out'});
+(function loop(t){requestAnimationFrame(loop);
+ earth.rotation.y=t*.00012;axis.rotation.y=t*.00005;
+ markers.forEach((m,i)=>{if(i===NOW){const s=1.65+Math.sin(t*.004)*.18;m.scale.set(s,s,s)}});
+ controls.update();renderer.render(scene,camera)})(0);
+</script></body></html>
