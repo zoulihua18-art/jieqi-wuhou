@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于 · 节气物候</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="cursor"></div><div id="transition"></div>
+<nav><a class="logo" href="index.html">节气物候</a><div class="links">
+<a href="index.html">首页</a><a href="seasons.html">四季</a><a href="atlas.html">节气图鉴</a><a href="calendar.html">岁时轮</a><a href="about.html" class="on">关于</a>
+</div></nav>''
+<div class="page-hero"><div class="kicker">关 于 本 站</div><h1>设计说明</h1>
+<p class="sec-sub fade-up">传统文化主题网页 · 设计流程与规范</p></div>
+<section style="padding-top:10px">
+<div class="timeline">
+<div class="tl-item fade-up"><h3>① 主题与目标</h3><p>主题《节气物候》：二十四节气互动图鉴。目标用户为对传统文化感兴趣的年轻人；核心功能是按日期定位当前节气、四季浏览、节气详情与岁时轮。</p></div>
+<div class="tl-item fade-up"><h3>② 调研与构思</h3><p>调研 Awwwards 级动效做法：Lenis 平滑滚动 + GSAP ScrollTrigger 滚动驱动、横向滚动叙事、WebGL 着色器背景、磁吸按钮、自定义光标、页面转场。缓动全站统一，入场用「透明度+上移+模糊」。</p></div>
+<div class="tl-item fade-up"><h3>③ 结构与信息架构</h3><p>五页：首页（当前节气+数据+四季横滚）/ 四季 / 节气图鉴（筛选+详情）/ 岁时轮（环形图+来历时间线）/ 关于（设计说明）。导航对应每一页。</p></div>
+<div class="tl-item fade-up"><h3>④ AI 辅助</h3><p>AI 生成参考草稿、整理物候/习俗/饮食素材，人工核对节气日期与三候常识。</p></div>
+<div class="tl-item fade-up"><h3>⑤ 视觉规范</h3><p>配色：宣纸白 #f5efe3、墨色 #26261f、朱砂 #b03a2e；四季色春绿/夏红/秋金/冬蓝。字体：标题宋体，正文苹方/雅黑。组件圆角 14–22px，细边框，悬停上浮。</p></div>
+<div class="tl-item fade-up"><h3>⑥ 界面与交互</h3><p>预加载、WebGL 水墨流光背景（鼠标响应）、标题逐字入场、速度感应跑马灯、钉住横向滚动、数字滚动计数、岁时轮随滚动旋转、页面切换幕布转场。</p></div>
+<div class="tl-item fade-up"><h3>⑦ 提交材料</h3><p>网站源文件（5 个页面 + style.css + app.js）、设计说明文档、GitHub Pages 在线地址。</p></div>
+</div></section>
+<footer>节气物候 · 二十四节气互动图鉴<br>春生 夏长 秋收 冬藏 · 顺天时而生活</footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="app.js"></script></body></html>

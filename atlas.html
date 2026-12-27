@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>节气图鉴 · 节气物候</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="cursor"></div><div id="transition"></div>
+<nav><a class="logo" href="index.html">节气物候</a><div class="links">
+<a href="index.html">首页</a><a href="seasons.html">四季</a><a href="atlas.html" class="on">节气图鉴</a><a href="calendar.html">岁时轮</a><a href="about.html">关于</a>
+</div></nav>''
+<div class="page-hero"><div class="kicker">二 十 四 节 气</div><h1>节气图鉴</h1>
+<p class="sec-sub fade-up">按季节筛选，点任意节气展开物候、习俗与时令饮食。</p></div>
+<section style="padding-top:20px">
+<div class="filters" id="filters">
+<button class="on" data-f="全部">全部</button><button data-f="春">春</button><button data-f="夏">夏</button><button data-f="秋">秋</button><button data-f="冬">冬</button>
+</div>
+<div class="grid" id="termGrid"></div>
+<div class="detail" id="detail"></div>
+</section>
+<footer>节气物候 · 二十四节气互动图鉴<br>春生 夏长 秋收 冬藏 · 顺天时而生活</footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="app.js"></script><script>
+const grid=document.getElementById('termGrid'),detail=document.getElementById('detail');
+function render(f){grid.innerHTML='';
+ TERMS.forEach((t,i)=>{if(f!=='全部'&&t[2]!==f)return;
+  const el=document.createElement('div');
+  el.className='term'+(i===NOW?' now':'');
+  el.innerHTML='<div class="name">'+t[0]+'</div><div class="d">'+(i===NOW?'● 此刻 · ':'')+t[1]+'</div>';
+  el.onclick=()=>show(i);grid.appendChild(el)});
+ gsap.from('#termGrid .term',{y:36,opacity:0,filter:'blur(4px)',duration:.8,stagger:.035,ease:'power3.out'})}
+function show(i){const t=TERMS[i];
+ document.documentElement.style.setProperty('--season',SEASON_COLOR[t[2]]);
+ detail.innerHTML='<div class="big">'+t[0]+'</div><div><h3 style="font-size:24px;letter-spacing:.15em">'+t[0]+' · '+t[2]+'季</h3><div class="meta">'+t[1]+'</div>'
+ +'<p><b>物候</b>　'+t[3]+'。古人把每个节气分成三候，五天一候，用动植物的变化来读时间。</p>'
+ +'<p><b>习俗</b>　'+t[4]+'。</p>'
+ +'<div class="tags"><span>时令饮食 · '+t[5]+'</span><span>'+t[2]+'季第'+(i%6+1)+'个节气</span></div></div>';
+ gsap.from(detail.children,{y:30,opacity:0,duration:.8,stagger:.1,ease:'power3.out'})}
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');render(b.dataset.f)});
+render('全部');show(NOW);
+</script></body></html>
