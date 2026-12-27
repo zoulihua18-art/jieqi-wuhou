@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>节气物候 · 二十四节气互动图鉴</title>
+<style>
+:root{
+  --ease-smooth:cubic-bezier(0.22,1,0.36,1);
+  --ease-out:cubic-bezier(0.17,1,0.32,1);
+  --ease-spring:cubic-bezier(0.35,1.55,0.65,1);
+  --paper:#f5efe3; --ink:#2b2b26; --muted:#7a7568;
+  --accent:#b03a2e; --season:#3a5a7c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+h1,h2,.serif{font-family:"Songti SC","STSong","SimSun",serif}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;mix-blend-mode:multiply}
+nav .logo{font-family:"Songti SC","SimSun",serif;font-size:20px;letter-spacing:.35em;font-weight:700}
+nav .links a{color:var(--ink);text-decoration:none;margin-left:28px;font-size:14px;letter-spacing:.2em;opacity:.75;transition:opacity .25s var(--ease-smooth)}
+nav .links a:hover{opacity:1}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;padding:120px 5vw 80px;
+  background:linear-gradient(180deg,#dfe8ef 0%,var(--paper) 78%)}
+.hero .kicker{letter-spacing:.6em;font-size:13px;color:var(--muted);text-indent:.6em}
+.hero h1{font-size:clamp(72px,14vw,168px);letter-spacing:.12em;line-height:1.15;color:var(--season);margin:18px 0 6px}
+.hero .date{font-size:16px;letter-spacing:.3em;color:var(--accent)}
+.hero .verse{margin-top:34px;font-family:"Songti SC","SimSun",serif;font-size:clamp(17px,2.4vw,22px);line-height:2;color:#4a463c}
+.hero .hint{margin-top:56px;font-size:12px;letter-spacing:.4em;color:var(--muted);animation:bob 2.4s var(--ease-smooth) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.reveal{opacity:0;transform:translateY(14px);filter:blur(3px);transition:opacity .7s var(--ease-smooth),transform .7s var(--ease-smooth),filter .7s var(--ease-smooth)}
+.reveal.in{opacity:1;transform:none;filter:none}
+section{padding:110px 5vw;position:relative;z-index:2;max-width:1240px;margin:0 auto}
+.sec-head{display:flex;align-items:baseline;gap:20px;margin-bottom:14px}
+.sec-head h2{font-size:clamp(30px,4.5vw,46px);letter-spacing:.18em}
+.sec-head .no{color:var(--accent);font-family:Georgia,serif;font-style:italic;font-size:18px}
+.sec-sub{color:var(--muted);line-height:1.9;max-width:640px;margin-bottom:48px}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.season-card{border-radius:18px;padding:34px 28px;color:#fff;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .45s var(--ease-smooth),box-shadow .45s var(--ease-smooth)}
+.season-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(43,43,38,.22)}
+.season-card h3{font-family:"Songti SC","SimSun",serif;font-size:40px;letter-spacing:.3em;margin-bottom:10px}
+.season-card p{font-size:14px;line-height:1.9;opacity:.92}
+.season-card .terms{margin-top:18px;font-size:13px;letter-spacing:.25em;opacity:.85}
+.spring{background:linear-gradient(150deg,#7ba05b,#4a7c59)} .summer{background:linear-gradient(150deg,#c96f4a,#b03a2e)}
+.autumn{background:linear-gradient(150deg,#d9a441,#b07d2b)} .winter{background:linear-gradient(150deg,#3a5a7c,#22364d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.term{background:#fffdf7;border:1px solid #e6ddcb;border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;
+  transition:transform .35s var(--ease-spring),border-color .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth)}
+.term:hover{transform:translateY(-4px) scale(1.02);border-color:var(--accent);box-shadow:0 14px 28px rgba(43,43,38,.12)}
+.term .name{font-family:"Songti SC","SimSun",serif;font-size:26px;letter-spacing:.2em}
+.term .d{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:.15em}
+.term.now{border-color:var(--season);background:#eef3f7}
+.term.now .d{color:var(--accent);font-weight:700}
+.detail{margin-top:26px;background:#fffdf7;border:1px solid #e6ddcb;border-radius:20px;padding:44px;display:grid;grid-template-columns:200px 1fr;gap:40px}
+.detail .big{font-family:"Songti SC","SimSun",serif;font-size:84px;writing-mode:vertical-rl;letter-spacing:.25em;color:var(--season);line-height:1.2}
+.detail h3{font-size:22px;letter-spacing:.15em;margin-bottom:6px}
+.detail .meta{color:var(--accent);letter-spacing:.2em;font-size:13px;margin-bottom:20px}
+.detail p{line-height:2;color:#4a463c;margin-bottom:14px}
+.detail .tags span{display:inline-block;border:1px solid #d8cdb2;border-radius:999px;padding:5px 14px;font-size:13px;margin:0 8px 8px 0;color:#6b6552}
+.wheel-wrap{display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center}
+#wheel{width:min(440px,86vw);height:min(440px,86vw)}
+.wheel-txt{max-width:420px}
+.wheel-txt p{line-height:2;color:#4a463c;margin-bottom:16px}
+footer{padding:70px 5vw 46px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.25em;line-height:2.2;border-top:1px solid #e6ddcb}
+@media(max-width:640px){.detail{grid-template-columns:1fr;padding:30px}.detail .big{writing-mode:horizontal-tb;font-size:52px}nav .links{display:none}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<nav>
+  <div class="logo">节气物候</div>
+  <div class="links"><a href="#seasons">四季</a><a href="#terms">二十四节气</a><a href="#wheel-sec">岁时轮</a></div>
+</nav>
+
+<header class="hero">
+  <div class="kicker reveal in">二 十 四 节 气 · 物 候 图 鉴</div>
+  <h1 id="heroTerm">冬至</h1>
+  <div class="date" id="heroDate">12月21日 — 1月4日 · 一阳生</div>
+  <p class="verse" id="heroVerse">冬至阳生春又来，天时人事日相催。<br>刺绣五纹添弱线，吹葭六管动浮灰。</p>
+  <div class="hint">向 下 滚 动 · 走 完 一 年</div>
+</header>
+
+<section id="seasons">
+  <div class="sec-head reveal"><span class="no">01</span><h2>四季流转</h2></div>
+  <p class="sec-sub reveal">节气是古人给一年刻下的刻度。春生、夏长、秋收、冬藏——点任意一季，看看这一季的六个节气。</p>
+  <div class="seasons">
+    <div class="season-card spring reveal" data-season="春"><h3>春</h3><p>东风解冻，蛰虫始振，鱼陟负冰。万物在薄冰下醒来。</p><div class="terms">立春 · 雨水 · 惊蛰 · 春分 · 清明 · 谷雨</div></div>
+    <div class="season-card summer reveal" data-season="夏"><h3>夏</h3><p>蝼蝈鸣，蚯蚓出，王瓜生。日光最盛，草木疯长。</p><div class="terms">立夏 · 小满 · 芒种 · 夏至 · 小暑 · 大暑</div></div>
+    <div class="season-card autumn reveal" data-season="秋"><h3>秋</h3><p>凉风至，白露降，寒蝉鸣。收获与凋零同时发生。</p><div class="terms">立秋 · 处暑 · 白露 · 秋分 · 寒露 · 霜降</div></div>
+    <div class="season-card winter reveal" data-season="冬"><h3>冬</h3><p>水始冰，地始冻，雉入大水为蜃。天地闭藏，静待一阳生。</p><div class="terms">立冬 · 小雪 · 大雪 · 冬至 · 小寒 · 大寒</div></div>
+  </div>
+</section>
+
+<section id="terms">
+  <div class="sec-head reveal"><span class="no">02</span><h2>二十四节气</h2></div>
+  <p class="sec-sub reveal">点任意节气，下方展开它的物候、习俗与饮食。带标记的是我们此刻所在的节气。</p>
+  <div class="grid" id="termGrid"></div>
+  <div class="detail reveal in" id="detail"></div>
+</section>
+
+<section id="wheel-sec">
+  <div class="sec-head reveal"><span class="no">03</span><h2>岁时轮</h2></div>
+  <p class="sec-sub reveal">二十四节气绕太阳一周。指针停在哪里，日子就走到哪里。</p>
+  <div class="wheel-wrap">
+    <svg id="wheel" viewBox="0 0 440 440"></svg>
+    <div class="wheel-txt reveal">
+      <p>公元前二世纪，中国人把黄道分成二十四等份，每一份十五度，就是一个节气。它不是节日，而是农事与生活的时钟：什么时候播种、什么时候添衣、什么时候吃一碗热饺子。</p>
+      <p>2016 年，二十四节气列入联合国教科文组织人类非物质文化遗产代表作名录。</p>
+      <p id="wheelNow" class="serif" style="font-size:20px;color:var(--accent)"></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  节气物候 · 二十四节气互动图鉴<br>
+  春生 夏长 秋收 冬藏 · 顺天时而生活
+</footer>
+
+<script>
+const TERMS=[
+["立春","2月3–5日","春","东风解冻，蛰虫始振","咬春，吃春饼、萝卜","春饼"],
+["雨水","2月18–20日","春","獭祭鱼，鸿雁来","回娘家，拉保保","龙须面"],
+["惊蛰","3月5–7日","春","桃始华，仓庚鸣","打小人，祭白虎","梨"],
+["春分","3月20–22日","春","玄鸟至，雷乃发声","竖蛋，放风筝","春菜"],
+["清明","4月4–6日","春","桐始华，田鼠化为鴽","扫墓，踏青，插柳","青团"],
+["谷雨","4月19–21日","春","萍始生，鸣鸠拂其羽","喝谷雨茶，祭仓颉","香椿"],
+["立夏","5月5–7日","夏","蝼蝈鸣，蚯蚓出","称人，斗蛋","乌米饭"],
+["小满","5月20–22日","夏","苦菜秀，靡草死","祭车神，抢水","苦菜"],
+["芒种","6月5–7日","夏","螳螂生，鵙始鸣","送花神，煮梅","青梅"],
+["夏至","6月21–22日","夏","鹿角解，蝉始鸣","吃面，祭地","凉面"],
+["小暑","7月6–8日","夏","温风至，蟋蟀居宇","晒书画，食新","黄鳝"],
+["大暑","7月22–24日","夏","腐草为萤，土润溽暑","送大暑船，喝伏茶","仙草"],
+["立秋","8月7–9日","秋","凉风至，白露降","贴秋膘，啃秋","西瓜"],
+["处暑","8月22–24日","秋","鹰乃祭鸟，天地始肃","放河灯，开渔节","鸭子"],
+["白露","9月7–9日","秋","鸿雁来，玄鸟归","收清露，酿米酒","龙眼"],
+["秋分","9月22–24日","秋","雷始收声，蛰虫坯户","祭月，吃秋菜","秋菜"],
+["寒露","10月8–9日","秋","鸿雁来宾，雀入大水为蛤","登高，赏菊","芝麻"],
+["霜降","10月23–24日","秋","豺乃祭兽，草木黄落","赏菊，吃柿子","柿子"],
+["立冬","11月7–8日","冬","水始冰，地始冻","补冬，吃饺子","饺子"],
+["小雪","11月22–23日","冬","虹藏不见，天气上升","腌腊肉，晒鱼干","糍粑"],
+["大雪","12月6–8日","冬","鹖鴠不鸣，虎始交","进补，腌肉","红薯粥"],
+["冬至","12月21–23日","冬","蚯蚓结，麋角解","祭祖，吃饺子汤圆","饺子 · 汤圆"],
+["小寒","1月5–7日","冬","雁北乡，鹊始巢","探梅，冰戏","腊八粥"],
+["大寒","1月20–21日","冬","鸡始乳，征鸟厉疾","除旧布新，赶年集","年糕"]
+];
+const SEASON_COLOR={"春":"#4a7c59","夏":"#b03a2e","秋":"#b07d2b","冬":"#3a5a7c"};
+function currentTermIndex(){
+  const now=new Date(), m=now.getMonth()+1, d=now.getDate();
+  const starts=[[1,5,22],[1,20,23],[2,3,0],[2,18,1],[3,5,2],[3,20,3],[4,4,4],[4,19,5],[5,5,6],[5,20,7],[6,5,8],[6,21,9],[7,6,10],[7,22,11],[8,7,12],[8,22,13],[9,7,14],[9,22,15],[10,8,16],[10,23,17],[11,7,18],[11,22,19],[12,6,20],[12,21,21]];
+  let idx=21;
+  for(const [sm,sd,i] of starts){ if(m>sm||(m===sm&&d>=sd)) idx=i; }
+  if(m===1&&d<5) idx=21;
+  return idx;
+}
+const nowIdx=currentTermIndex();
+const grid=document.getElementById('termGrid'), detail=document.getElementById('detail');
+TERMS.forEach((t,i)=>{
+  const el=document.createElement('div');
+  el.className='term reveal'+(i===nowIdx?' now':'');
+  el.innerHTML=`<div class="name">${t[0]}</div><div class="d">${i===nowIdx?'● 此刻 · ':''}${t[1]}</div>`;
+  el.onclick=()=>showDetail(i);
+  grid.appendChild(el);
+});
+function showDetail(i){
+  const t=TERMS[i];
+  document.documentElement.style.setProperty('--season',SEASON_COLOR[t[2]]);
+  detail.innerHTML=`<div class="big">${t[0]}</div><div>
+    <h3>${t[0]} · ${t[2]}季</h3><div class="meta">${t[1]}</div>
+    <p><b>物候</b>　${t[3]}。古人把每个节气分成三候，五天一候，用动植物的变化来读时间。</p>
+    <p><b>习俗</b>　${t[4]}。</p>
+    <div class="tags"><span>时令饮食 · ${t[5]}</span><span>${t[2]}季第${(i%6)+1}个节气</span></div></div>`;
+  detail.classList.remove('in'); requestAnimationFrame(()=>requestAnimationFrame(()=>detail.classList.add('in')));
+}
+showDetail(nowIdx);
+document.getElementById('heroTerm').textContent=TERMS[nowIdx][0];
+document.getElementById('heroDate').textContent=TERMS[nowIdx][1]+' · '+TERMS[nowIdx][3];
+document.getElementById('wheelNow').textContent='此刻，我们在「'+TERMS[nowIdx][0]+'」。';
+document.querySelectorAll('.season-card').forEach(c=>{
+  c.onclick=()=>{
+    const first=TERMS.findIndex(t=>t[2]===c.dataset.season);
+    showDetail(first);
+    document.getElementById('terms').scrollIntoView({behavior:'smooth'});
+  };
+});
+// wheel
+const svg=document.getElementById('wheel'), NS='http://www.w3.org/2000/svg';
+TERMS.forEach((t,i)=>{
+  const a=(i/24)*Math.PI*2-Math.PI/2, r1=150, r2=i===nowIdx?196:178;
+  const line=document.createElementNS(NS,'line');
+  line.setAttribute('x1',220+Math.cos(a)*r1); line.setAttribute('y1',220+Math.sin(a)*r1);
+  line.setAttribute('x2',220+Math.cos(a)*r2); line.setAttribute('y2',220+Math.sin(a)*r2);
+  line.setAttribute('stroke',i===nowIdx?'#b03a2e':SEASON_COLOR[t[2]]);
+  line.setAttribute('stroke-width',i===nowIdx?5:2.5); line.setAttribute('stroke-linecap','round');
+  svg.appendChild(line);
+  const tx=document.createElementNS(NS,'text');
+  tx.setAttribute('x',220+Math.cos(a)*128); tx.setAttribute('y',220+Math.sin(a)*128+5);
+  tx.setAttribute('text-anchor','middle'); tx.setAttribute('font-size',i===nowIdx?17:13);
+  tx.setAttribute('fill',i===nowIdx?'#b03a2e':'#7a7568');
+  tx.setAttribute('font-family','"Songti SC","SimSun",serif');
+  tx.textContent=t[0]; svg.appendChild(tx);
+});
+const c=document.createElementNS(NS,'circle');
+c.setAttribute('cx',220);c.setAttribute('cy',220);c.setAttribute('r',64);
+c.setAttribute('fill','none');c.setAttribute('stroke','#d8cdb2');svg.appendChild(c);
+const ct=document.createElementNS(NS,'text');
+ct.setAttribute('x',220);ct.setAttribute('y',228);ct.setAttribute('text-anchor','middle');
+ct.setAttribute('font-size',26);ct.setAttribute('fill','#2b2b26');
+ct.setAttribute('font-family','"Songti SC","SimSun",serif');ct.setAttribute('letter-spacing','6');
+ct.textContent=TERMS[nowIdx][0];svg.appendChild(ct);
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// particles: snow in winter, petals in spring, leaves in autumn, fireflies in summer
+const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+const season=TERMS[nowIdx][2];
+const P=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:1+Math.random()*2.6,v:.0004+Math.random()*.0012,ph:Math.random()*6.28}));
+(function loop(t){
+  ctx.clearRect(0,0,W,H);
+  for(const p of P){
+    p.y+=p.v; if(p.y>1.02){p.y=-.02;p.x=Math.random()}
+    const x=p.x*W+Math.sin(t/1400+p.ph)*26, y=p.y*H;
+    ctx.beginPath();
+    if(season==='冬'){ctx.fillStyle='rgba(255,255,255,.85)';ctx.arc(x,y,p.s,0,6.28)}
+    else if(season==='春'){ctx.fillStyle='rgba(232,160,180,.75)';ctx.ellipse(x,y,p.s*1.8,p.s,Math.sin(t/900+p.ph),0,6.28)}
+    else if(season==='秋'){ctx.fillStyle='rgba(217,164,65,.8)';ctx.ellipse(x,y,p.s*1.7,p.s,Math.cos(t/800+p.ph),0,6.28)}
+    else{ctx.fillStyle='rgba(255,214,120,.9)';ctx.arc(x,y,p.s*.8,0,6.28)}
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>
