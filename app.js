@@ -76,7 +76,7 @@ gsap.utils.toArray('.scard .big-bg').forEach(el=>{
 document.querySelectorAll('.stat .num').forEach(el=>{
  const target=+el.dataset.count;
  ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>{
-  gsap.fromTo(el,{innerText:0},{innerText:target,duration:1.6,ease:'power2.out',snap:{innerText:1}})})})});
+  gsap.fromTo(el,{innerText:0},{innerText:target,duration:1.6,ease:'power2.out',snap:{innerText:1}})}})});
 // hero WebGL ink-flow shader (raw WebGL, mouse-reactive)
 const glc=document.getElementById('gl');
 if(glc){const gl=glc.getContext('webgl');
